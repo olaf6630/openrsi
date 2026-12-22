@@ -76,7 +76,15 @@ uv sync --frozen --python 3.12
 运行定向离线冒烟测试：
 
 ```bash
-uv run --frozen --python 3.12 python -m pytest tests/test_middleware.py -v
+uv run --frozen --python 3.12 python -m pytest tests/test_middleware.py -k "not trace" -v
+```
+
+说明：`tests/test_middleware.py` 中还包含一条可选的轨迹（trace）测试；缺少未入库的 `.traces.jsonl` 文件时会被跳过，因此不加 `-k` 运行整个文件会显示 2 条通过、1 条跳过。
+
+在完全离线（无网络）环境中首次运行前，请先在有网环境下预热一次 `cl100k_base` 分词器缓存，避免 pytest 收集阶段尝试联网下载：
+
+```bash
+uv run --frozen --python 3.12 python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
 ```
 
 如需运行完整 Harness-RSI 测试套件（与 CI 一致）：

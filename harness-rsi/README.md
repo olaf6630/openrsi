@@ -76,7 +76,15 @@ uv sync --frozen --python 3.12
 Run the targeted offline smoke check:
 
 ```bash
-uv run --frozen --python 3.12 python -m pytest tests/test_middleware.py -v
+uv run --frozen --python 3.12 python -m pytest tests/test_middleware.py -k "not trace" -v
+```
+
+Note: `tests/test_middleware.py` also contains an optional trace test that is skipped when untracked `.traces.jsonl` files are absent, so running the file without `-k` reports 2 passed and 1 skipped.
+
+Before running in a cold offline environment (no internet access), pre-populate the `cl100k_base` tokenizer cache once while online so collection does not attempt to download it:
+
+```bash
+uv run --frozen --python 3.12 python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
 ```
 
 To run the full Harness-RSI test suite offline (matching CI):
